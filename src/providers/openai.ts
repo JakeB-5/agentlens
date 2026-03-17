@@ -6,7 +6,7 @@ import type {
   ToolCall,
   ToolDefinition,
 } from '../types';
-import { DEFAULT_RETRIES, DEFAULT_RETRY_DELAY } from '../types';
+import { sleep } from '../core/utils';
 
 export interface OpenAIProviderConfig {
   apiKey: string;
@@ -61,22 +61,15 @@ function fromOpenAIResponse(
   return toolCalls;
 }
 
-async function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 /**
  * Creates an LLMProvider backed by OpenAI's chat completions API.
  */
 export function createOpenAIProvider(
   config: OpenAIProviderConfig,
 ): LLMProvider {
-  const {
-    apiKey,
-    baseURL,
-    retries = DEFAULT_RETRIES,
-    retryDelay = DEFAULT_RETRY_DELAY,
-  } = config;
+  const { apiKey, baseURL, retries: configRetries, retryDelay: configRetryDelay } = config;
+  const retries = configRetries ?? 2;
+  const retryDelay = configRetryDelay ?? 1000;
 
   const client = new OpenAI({
     apiKey,

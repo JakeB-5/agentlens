@@ -247,10 +247,6 @@ export interface AgentLensConfig {
   weights?: MetricWeights;
   /** Pass threshold (0-1) for pass/fail determination */
   passThreshold?: number;
-  /** Number of retries on provider errors */
-  retries?: number;
-  /** Delay between retries in ms */
-  retryDelay?: number;
 }
 
 export interface ReliabilityConfig {
@@ -304,5 +300,3 @@ export const DEFAULT_WEIGHTS: MetricWeights = {
 
 export const DEFAULT_PASS_THRESHOLD = 0.7;
 export const DEFAULT_MODEL = 'claude-sonnet-4-20250514';
-export const DEFAULT_RETRIES = 2;
-export const DEFAULT_RETRY_DELAY = 1000;

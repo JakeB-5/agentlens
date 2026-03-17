@@ -14,7 +14,7 @@ export function createReporter(format: ReportFormat, threshold?: number): Report
     case 'json':
       return createJsonReporter();
     case 'markdown':
-      return createMarkdownReporter();
+      return createMarkdownReporter(threshold);
     default: {
       const _exhaustive: never = format;
       throw new Error(`Unknown report format: ${String(_exhaustive)}`);

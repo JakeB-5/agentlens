@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "lint": "tsc --noEmit",
     "cli": "tsx src/cli/index.ts",
+    "test:coverage": "vitest run --coverage",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -35,13 +36,20 @@
     "mcp",
     "function-calling"
   ],
-  "author": "",
+  "author": "AgentLens Contributors",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JakeB-5/agentlens.git"
+  },
+  "homepage": "https://github.com/JakeB-5/agentlens#readme",
+  "bugs": {
+    "url": "https://github.com/JakeB-5/agentlens/issues"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
     "commander": "^13.1.0",
-    "openai": "^4.85.0",
-    "zod": "^3.24.2"
+    "openai": "^4.85.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",

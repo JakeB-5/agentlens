@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AgentLens } from '../core/engine';
@@ -52,7 +52,7 @@ function resolveProvider(providerName: string, model: string): { provider: LLMPr
   process.exit(1);
 }
 
-function loadScenarios(scenariosPath?: string): ScenarioSuite[] {
+async function loadScenarios(scenariosPath?: string): Promise<ScenarioSuite[]> {
   if (!scenariosPath) {
     return getAllBuiltinScenarios();
   }
@@ -65,7 +65,7 @@ function loadScenarios(scenariosPath?: string): ScenarioSuite[] {
 
   try {
     // Dynamic import for ESM compatibility
-    const imported = require(resolved) as Record<string, unknown>;
+    const imported = await import(resolved) as Record<string, unknown>;
     // Accept a default export of a ScenarioSuite or ScenarioSuite[]
     const defaultExport = imported['default'] ?? imported;
 
@@ -188,7 +188,7 @@ program
   .requiredOption('-p, --provider <provider>', 'LLM provider to test (anthropic|openai)')
   .option('-m, --model <model>', 'Model name (defaults to provider default)')
   .option('-s, --scenarios <path>', 'Path to scenario file (uses built-in scenarios if not provided)')
-  .option('-f, --format <format>', 'Output format (console|json|markdown)', 'console')
+  .addOption(new Option('-f, --format <format>', 'Output format (console|json|markdown)').choices(['console', 'json', 'markdown']).default('console'))
   .option('-t, --threshold <number>', 'Pass threshold 0-1', '0.7')
   .option('-o, --output <path>', 'Write report to file instead of stdout')
   .action(async (opts: {
@@ -208,7 +208,7 @@ program
     }
 
     const { provider, model } = resolveProvider(opts.provider, opts.model ?? '');
-    const suites = loadScenarios(opts.scenarios);
+    const suites = await loadScenarios(opts.scenarios);
 
     const lens = new AgentLens({
       provider,
@@ -217,18 +217,19 @@ program
     });
 
     let allOutput = '';
+    let totalFailed = 0;
 
     for (const suite of suites) {
       console.error(`Running suite: ${suite.name} (${suite.scenarios.length} scenarios)...`);
       const result = await lens.runSuite(suite);
+      totalFailed += result.summary.failed;
       const report = lens.report(result, format);
       allOutput += report + '\n';
     }
 
     writeOutput(allOutput.trimEnd(), opts.output);
 
-    // Exit with non-zero if any suite had failures (only for console/markdown)
-    process.exit(0);
+    process.exit(totalFailed > 0 ? 1 : 0);
   });
 
 // ---------------------------------------------------------------------------
@@ -241,7 +242,7 @@ program
   .requiredOption('-p, --provider <provider>', 'LLM provider to test (anthropic|openai)')
   .option('-m, --model <model>', 'Model name (defaults to provider default)')
   .option('-s, --scenarios <path>', 'Path to scenario file (uses built-in scenarios if not provided)')
-  .option('-f, --format <format>', 'Output format (console|json|markdown)', 'console')
+  .addOption(new Option('-f, --format <format>', 'Output format (console|json|markdown)').choices(['console', 'json', 'markdown']).default('console'))
   .option('-t, --threshold <number>', 'Pass threshold 0-1', '0.7')
   .option('-o, --output <path>', 'Write report to file instead of stdout')
   .option('-i, --iterations <number>', 'Number of iterations per scenario', '5')
@@ -276,7 +277,7 @@ program
     }
 
     const { provider, model } = resolveProvider(opts.provider, opts.model ?? '');
-    const suites = loadScenarios(opts.scenarios);
+    const suites = await loadScenarios(opts.scenarios);
 
     const lens = new AgentLens({
       provider,

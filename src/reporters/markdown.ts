@@ -88,14 +88,13 @@ function renderScenarioDetails(results: EvaluationResult[]): string {
   return lines.join('\n');
 }
 
-export function createMarkdownReporter(): Reporter {
+export function createMarkdownReporter(threshold = 0.7): Reporter {
   return {
     format: 'markdown',
 
     report(results: SuiteResult): string {
       const lines: string[] = [];
       const { suite, summary, durationMs } = results;
-      const threshold = 0.7; // default display threshold
 
       lines.push(`# AgentLens Report: ${suite}`);
       lines.push('');

@@ -108,7 +108,11 @@ const scenario = defineScenario({
 // Run and evaluate
 const result = await lens.run(scenario);
 console.log(result.metrics.overallScore); // 0-1 score
-console.log(lens.report({ suite: 'test', results: [result], summary: {} }));
+
+// Or run a suite and generate a report
+const suite = { name: 'My Tests', scenarios: [scenario] };
+const suiteResult = await lens.runSuite(suite);
+console.log(lens.report(suiteResult));
 ```
 
 ## CLI Commands
@@ -285,12 +289,12 @@ Tests whether the agent correctly chains multiple tool calls in sequence or para
 
 ### Edge Cases
 
-Tests robustness with unusual or tricky scenarios.
+Tests agent behavior on ambiguous, informal, or complex inputs.
 
-- No tools available
-- Tool names with similar meanings
-- Ambiguous prompts that could match multiple tools
-- Invalid parameter types
+- Ambiguous prompts that could use weather tool or web search
+- Misspelled and informal input with typos and casual phrasing
+- Tool call buried in long context-heavy messages
+- No tool usage despite tool-like language in the prompt
 
 Run them all with:
 

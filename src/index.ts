@@ -48,8 +48,6 @@ export {
   DEFAULT_WEIGHTS,
   DEFAULT_PASS_THRESHOLD,
   DEFAULT_MODEL,
-  DEFAULT_RETRIES,
-  DEFAULT_RETRY_DELAY,
 } from './types';
 
 // Providers

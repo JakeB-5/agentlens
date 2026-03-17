@@ -7,10 +7,7 @@ import type {
   EvaluationResult,
 } from '../types';
 import { runScenario } from './single';
-
-async function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import { sleep } from '../core/utils';
 
 /**
  * Serialises a tool call sequence to a stable string for consistency comparison.
